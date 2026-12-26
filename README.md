@@ -1,291 +1,324 @@
-# 🤖 Autonomous AI Research & Writing Agent
+# 🚀 Autonomous AI Research & Writing Agent
 
-### From a Simple Topic to a Research-Backed, AI-Generated Blog — Fully Automated.
+<p align="center">
+  <strong>Transform a simple topic into a structured, research-backed blog with AI-powered planning, research, content generation, and image creation.</strong>
+</p>
 
-An intelligent multi-agent application that autonomously researches topics, develops structured writing plans, generates blog sections through parallel AI workers, creates relevant visuals, and produces publication-ready blog content.
+<p align="center">
+  <a href="https://autonomous-ai-research-and-writing-agent-lkeb6u9e3bnkjkbytmo2d.streamlit.app/">
+    <img src="https://img.shields.io/badge/🚀_LIVE_DEMO-Open_Autonomous_AI_Agent-brightgreen?style=for-the-badge" alt="Live Demo"/>
+  </a>
+</p>
 
-Built using **LangGraph, LangChain, Groq, Tavily, Cloudflare Workers AI, and Streamlit**, this project demonstrates how agentic AI can coordinate specialized agents to solve a complex end-to-end content generation task.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-blue?logo=python" alt="Python"/>
+  <img src="https://img.shields.io/badge/LLM-Groq-orange" alt="Groq"/>
+  <img src="https://img.shields.io/badge/Orchestration-LangGraph-green" alt="LangGraph"/>
+  <img src="https://img.shields.io/badge/Research-Tavily-blueviolet" alt="Tavily"/>
+  <img src="https://img.shields.io/badge/Frontend-Streamlit-red?logo=streamlit" alt="Streamlit"/>
+  <img src="https://img.shields.io/badge/Image_Generation-Cloudflare_FLUX-orange" alt="Cloudflare FLUX"/>
+</p>
 
 ---
 
 ## 🌟 Key Highlights
 
-- 🧠 **Multi-Agent Architecture:** Specialized agents collaborate through a LangGraph state-driven workflow.
-- 🔀 **Parallel Content Generation:** Uses LangGraph's `Send` API to distribute writing tasks across multiple workers.
-- 🔎 **Autonomous Research:** Integrates Tavily search to collect relevant evidence and support research-backed content.
-- 🎯 **Intelligent Routing:** Supports `closed_book`, `hybrid`, and `open_book` execution strategies.
-- 📝 **Structured Blog Generation:** Converts a topic into an organized blog with multiple independently generated sections.
-- 🎨 **AI Image Generation:** Generates blog visuals using Cloudflare Workers AI.
-- 🔗 **Evidence-Based Writing:** Incorporates research evidence and citations into generated content.
-- 📊 **Live Execution Monitoring:** Streamlit interface displays planning, research evidence, generated content, images, and execution logs.
-- 📥 **Multiple Export Options:** Download generated blogs as Markdown, DOCX, or ZIP packages.
-- 🗂️ **Blog History Management:** Save, view, and manage previously generated blogs.
+- 🧠 **State-Driven Agentic Architecture:** Built using LangGraph `StateGraph` to coordinate routing, research, planning, writing, and content reduction through a structured workflow.
+- 🔀 **Five-Task Content Generation:** Automatically creates five writing tasks and processes them sequentially through a dedicated Worker node.
+- 🔎 **Autonomous Web Research:** Integrates Tavily Search to retrieve relevant research evidence based on the selected execution strategy.
+- 🎯 **Intelligent Query Routing:** Supports three execution strategies: `closed_book`, `hybrid`, and `open_book`.
+- 📝 **Structured Blog Generation:** Converts a user-provided topic into an organized, multi-section blog.
+- 🎨 **AI-Powered Image Generation:** Integrates Cloudflare Workers AI with the FLUX image-generation model to create relevant blog visuals.
+- 🧩 **Dedicated Reducer Subgraph:** Separates content merging, image planning, and image generation into a dedicated processing pipeline.
+- 🛡️ **API Rate-Limit Handling:** Implements request throttling, request locking, and retry delays to handle LLM rate-limit errors.
+- 📊 **Live Execution Monitoring:** Streamlit dashboard provides Plan, Evidence, Markdown Preview, Images, and Logs views.
+- 📥 **Multiple Export Formats:** Export generated blogs as Markdown, DOCX, or ZIP packages.
+- 🗂️ **Blog History Management:** Save, load, view, and delete previously generated blog content.
+
+---
+
+## 📌 Project Overview
+
+Traditional blog creation often involves several disconnected activities: topic research, outlining, writing, editing, and finding suitable visuals.
+
+This project brings these activities together in an AI-powered workflow.
+
+The application accepts a topic and execution preferences, routes the request through a LangGraph workflow, optionally collects web research, generates a structured writing plan, produces content, and processes images before delivering the final blog.
+
+Rather than building a simple LLM chatbot, this project focuses on **agent orchestration, state management, conditional execution, API reliability, and end-to-end content delivery**.
+
+## 📊 Project at a Glance
+
+| Component | Implementation |
+|---|---|
+| Agent orchestration | LangGraph StateGraph |
+| Language model | Groq — `openai/gpt-oss-120b` |
+| Research integration | Tavily Search |
+| Routing strategies | 3 execution modes |
+| Writing plan | 5 generated tasks |
+| Worker execution | 1 Worker node, sequential processing |
+| Research configuration | Up to 3 search queries |
+| Evidence retrieval | Up to 3 results per query, up to 9 before URL deduplication |
+| Image planning | Maximum 2 planned images |
+| Image generation | Cloudflare Workers AI — FLUX Schnell |
+| API reliability | 10-second minimum request spacing and up to 3 attempts for rate-limit errors |
+| Frontend | Streamlit |
+| Document export | Markdown, DOCX, ZIP |
+| Content storage | Local Markdown and image files |
+
+*These are implementation limits and configuration values, not measured performance benchmarks.*
 
 ---
 
 ## 🏗️ System Architecture
 
-The application follows a modular, graph-based multi-agent architecture. Each component has a dedicated responsibility, while LangGraph manages execution, state transitions, conditional routing, and parallel task distribution.
+The application is organized into a main LangGraph workflow and a dedicated Reducer subgraph.
+
+### 1. Main Agent Architecture
 
 ```mermaid
-flowchart TB
-    A(["👤 User Input<br/>Blog Topic"]) --> B
+flowchart TD
+    A([🚀 User Input]) --> B[🎯 Router Node]
+    
+    B --> C{Execution Strategy}
+    
+    C -->|closed_book| D[🧠 Orchestrator]
+    C -->|hybrid| E[🔎 Tavily Research]
+    C -->|open_book| E
+    
+    E --> F[📚 Research Evidence]
+    F --> D
+    
+    D --> G[📋 Generate 5 Writing Tasks]
+    G --> H[✍️ Worker Node]
+    
+    H --> I[Task 1]
+    I --> J[Task 2]
+    J --> K[Task 3]
+    K --> L[Task 4]
+    L --> M[Task 5]
+    
+    M --> N[🧩 Reducer Subgraph]
+    
+    N --> O[📄 Final Markdown Blog]
+    O --> P([📦 Output & Export])
 
-    subgraph UI["🖥️ PRESENTATION LAYER"]
-        B["Streamlit Frontend"]
-        B1["Topic & Configuration"]
-        B2["Live Progress & Logs"]
-        B3["Blog Preview & Downloads"]
-        B --> B1
-        B --> B2
-        B --> B3
-    end
-
-    subgraph CORE["🧠 LANGGRAPH ORCHESTRATION ENGINE"]
-        C["Router Agent"]
-        D{"Research Strategy?"}
-        E["Tavily Research Agent"]
-        F["Orchestrator Agent"]
-        G["Structured Blog Tasks"]
-        H["Parallel Worker Execution"]
-        I["Reducer Subgraph"]
-        C --> D
-        D -->|"Open / Hybrid"| E
-        D -->|"Closed Book"| F
-        E --> F
-        F --> G
-        G --> H
-        H --> I
-    end
-
-    B1 --> C
-
-    subgraph WORKERS["⚡ PARALLEL AI WORKERS"]
-        W1["Worker 1<br/>Section Writer"]
-        W2["Worker 2<br/>Section Writer"]
-        W3["Worker 3<br/>Section Writer"]
-        W4["Worker N<br/>Section Writer"]
-    end
-
-    H --> W1
-    H --> W2
-    H --> W3
-    H --> W4
-
-    W1 --> I
-    W2 --> I
-    W3 --> I
-    W4 --> I
-
-    subgraph REDUCER["🛠️ REDUCER & VISUAL GENERATION"]
-        J["Merge Generated Sections"]
-        K["Global Image Planning"]
-        L["Cloudflare Workers AI"]
-        M["Image Validation & Placement"]
-        J --> K
-        K --> L
-        L --> M
-    end
-
-    I --> J
-
-    subgraph OUTPUT["📦 OUTPUT & STORAGE"]
-        N["Final Markdown Blog"]
-        O["Generated PNG Images"]
-        P["Local File System"]
-        Q["DOCX / Markdown / ZIP Export"]
-        N --> P
-        O --> P
-        N --> Q
-        O --> Q
-    end
-
-    M --> N
-    M --> O
-    Q --> B3
-
-    classDef frontend fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
-    classDef agent fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef routing fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
     classDef research fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
-    classDef worker fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
-    classDef reducer fill:#fce7f3,stroke:#db2777,color:#831843,stroke-width:2px
-    classDef output fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
+    classDef writing fill:#f3e8ff,stroke:#9333ea,color:#581c87,stroke-width:2px
+    classDef reducer fill:#ffedd5,stroke:#ea580c,color:#7c2d12,stroke-width:2px
+    classDef output fill:#ccfbf1,stroke:#0f766e,color:#134e4a,stroke-width:2px
+    
+    class A input
+    class B,C routing
+    class E,F research
+    class D,G,H,I,J,K,L,M writing
+    class N reducer
+    class O,P output
+```
 
-    class B,B1,B2,B3 frontend
-    class C,D,F,G agent
-    class E research
-    class W1,W2,W3,W4,H worker
-    class I,J,K,L,M reducer
-    class N,O,P,Q output
+### 2. Five-Task Content Generation Workflow
+
+The Orchestrator creates five focused writing tasks. The Worker node processes these tasks one after another and collects their outputs.
+
+```mermaid
+flowchart TD
+    A[🧠 Orchestrator] --> B[📋 Generate Writing Plan]
+    B --> C[✍️ Worker Node]
+    
+    C --> D[Task 1]
+    D --> E[Task 2]
+    E --> F[Task 3]
+    F --> G[Task 4]
+    G --> H[Task 5]
+    
+    H --> I[📚 Collect Generated Sections]
+    I --> J[🧩 Pass Content to Reducer]
+    
+    classDef plan fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef task fill:#f3e8ff,stroke:#9333ea,color:#581c87,stroke-width:2px
+    classDef result fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    
+    class A,B plan
+    class C,D,E,F,G,H task
+    class I,J result
+```
+
+### 3. Reducer Subgraph Architecture
+
+The Reducer is responsible for consolidating generated content and handling the image workflow.
+
+```mermaid
+flowchart TD
+    A[📥 Generated Sections] --> B[🧩 Merge Content]
+    B --> C[🎨 Decide Image Requirements]
+    C --> D[🖼️ Generate & Place Images]
+    D --> E[📄 Final Markdown]
+    
+    D --> F[☁️ Cloudflare Workers AI]
+    F --> G[⚡ FLUX Schnell]
+    G --> H[🖼️ Validate PNG Output]
+    H --> I[📁 Save Image Assets]
+    I --> E
+    
+    classDef content fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef image fill:#fce7f3,stroke:#db2777,color:#831843,stroke-width:2px
+    classDef output fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    
+    class A,B,E content
+    class C,D,F,G,H,I image
 ```
 
 ---
 
-## 🔄 End-to-End Workflow
-
-The system transforms a user-provided topic into a complete blog through the following stages:
-
-```mermaid
-flowchart TD
-    A(["🚀 Enter Blog Topic"]) --> B["Router Agent"]
-    B --> C{"Select Research Mode"}
-
-    C -->|"Closed Book"| E["Skip External Research"]
-    C -->|"Hybrid / Open Book"| D["Tavily Web Research"]
-
-    D --> F["Collect & Deduplicate Evidence"]
-    E --> G["Orchestrator Creates Blog Plan"]
-    F --> G
-
-    G --> H["Generate Structured Section Tasks"]
-    H --> I["LangGraph Send API"]
-
-    I --> J1["Worker 1"]
-    I --> J2["Worker 2"]
-    I --> J3["Worker 3"]
-    I --> J4["Worker N"]
-
-    J1 --> K["Reducer: Merge Sections"]
-    J2 --> K
-    J3 --> K
-    J4 --> K
-
-    K --> L["Generate Global Image Plan"]
-    L --> M["Generate 2 Blog Visuals"]
-    M --> N["Validate & Place Images"]
-    N --> O["Assemble Final Markdown"]
-    O --> P["Save Blog & Images"]
-    P --> Q(["📥 Preview & Export"])
-
-    classDef start fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
-    classDef process fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
-    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
-    classDef parallel fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
-    classDef finish fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
-
-    class A,Q start
-    class B,D,E,F,G,H,K,L,M,N,O,P process
-    class C decision
-    class I,J1,J2,J3,J4 parallel
-```
-
-### Workflow Breakdown
+## ⚙️ How the Application Works
 
 | Stage | Component | Responsibility |
 |---|---|---|
-| 1 | Router Agent | Determines the appropriate research strategy. |
-| 2 | Research Agent | Retrieves and deduplicates relevant evidence using Tavily. |
-| 3 | Orchestrator | Creates a structured blog outline and writing tasks. |
-| 4 | Worker Agents | Generate individual blog sections in parallel. |
-| 5 | Reducer | Aggregates worker outputs and coordinates final content assembly. |
-| 6 | Image Planner | Develops a global plan for two blog visuals. |
-| 7 | Image Generator | Generates images using Cloudflare Workers AI. |
-| 8 | Output Manager | Places visuals, saves Markdown, and prepares downloadable files. |
+| 1 | User Input | Accepts the topic and generation preferences. |
+| 2 | Router | Selects the appropriate execution strategy. |
+| 3 | Research | Retrieves web evidence when required. |
+| 4 | Orchestrator | Creates a structured plan containing five writing tasks. |
+| 5 | Worker | Generates each section sequentially using the LLM. |
+| 6 | Reducer | Merges the generated sections and prepares image placement. |
+| 7 | Image Generation | Generates and validates image assets using Cloudflare Workers AI. |
+| 8 | Output | Produces the final Markdown blog and exportable files. |
 
 ---
 
-## 🧩 Reducer Subgraph: Content Aggregation & Image Generation
+## 🎯 Intelligent Execution Strategies
 
-The Reducer is an important part of the architecture. Instead of treating each worker's output as a final result, it coordinates the integration of generated sections and visual assets.
+The Router determines how the application should handle the user's topic.
 
-```mermaid
-flowchart TD
-    A["Parallel Worker Outputs"] --> B["Merge Content"]
-    B --> C["Create Global Image Plan"]
-    C --> D["Generate Two Image Specifications"]
-    D --> E["Cloudflare Workers AI"]
-    E --> F{"Image Bytes Valid?"}
-    F -->|"Yes"| G["Place Generated Images"]
-    F -->|"No"| H["Image Fallback Handling"]
-    H --> I["Assemble Markdown"]
-    G --> I
-    I --> J["Final Blog Output"]
+| Strategy | Description |
+|---|---|
+| `closed_book` | Generates content using the language model without Tavily web research. |
+| `hybrid` | Combines model knowledge with web research using a broader recency window. |
+| `open_book` | Uses web research with a recent-information-focused recency window. |
 
-    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef process fill:#ede9fe,stroke:#7c3aed,color:#3b0764
-    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
-    classDef output fill:#dcfce7,stroke:#16a34a,color:#14532d
-
-    class A input
-    class B,C,D,E,G,H,I process
-    class F decision
-    class J output
-```
+The research component can execute up to three search queries, retrieve up to three results per query, and remove duplicate URLs before passing evidence to the writing workflow.
 
 ---
 
-## 🧩 Engineering Challenges & How I Solved Them
+## 💡 Engineering Challenges & Solutions
 
-Building this application required solving practical engineering problems involving agent coordination, concurrent execution, state management, and external API reliability.
+Building an end-to-end agentic application involved more than connecting an LLM to a user interface. The following engineering challenges required careful workflow design and implementation.
 
-### 1. Multi-Agent Orchestration & Workflow Design
+### 1. Designing a Structured Agent Workflow
 
-**Challenge**
+**Challenge:**  
+A simple sequential LLM chain would make it difficult to manage routing decisions, optional research, content planning, and image processing as separate responsibilities.
 
-Designing a system in which multiple specialized AI agents collaborate while maintaining task context and consistent execution flow. A simple sequential LLM pipeline would make the architecture difficult to extend and manage.
+**Solution:**
+- Implemented LangGraph `StateGraph` to organize the application into dedicated nodes.
+- Introduced a Router to select the execution strategy.
+- Separated research, orchestration, and writing responsibilities.
+- Used structured application state to pass information between workflow stages.
+- Implemented a dedicated Reducer subgraph for final content processing.
 
-**Solution**
+**Engineering value:** Modular workflow design, conditional routing, state management, and graph-based orchestration.
 
-- Designed a modular **LangGraph StateGraph** with Router, Research, Orchestrator, Worker, and Reducer nodes.
-- Implemented conditional routing to support `closed_book`, `hybrid`, and `open_book` execution strategies.
-- Used structured state management with TypedDict and Pydantic schemas for consistent information exchange.
-- Created a dedicated Reducer subgraph to coordinate content aggregation and image generation.
+### 2. Maintaining Structured Content Across Multiple Writing Tasks
 
-**Engineering Impact**
+**Challenge:**  
+Generating a complete blog in one LLM response can make it difficult to organize content into focused sections and consolidate the results.
 
-Converted a basic LLM content-generation concept into a modular, state-driven multi-agent application with clearly defined agent responsibilities and conditional execution paths.
+**Solution:**
+- Designed an Orchestrator that generates exactly five writing tasks.
+- Used a dedicated Worker node to process each task sequentially.
+- Collected generated sections into a structured result.
+- Passed the collected content to the Reducer for consolidation.
+- Added an explicit empty-content check to detect unsuccessful worker responses.
 
-### 2. Parallel Worker Execution & Output Reliability
+**Engineering value:** Task decomposition, structured generation, content aggregation, and output validation.
 
-**Challenge**
+### 3. Handling LLM API Rate Limits
 
-Generating multiple blog sections concurrently introduces coordination complexity. Workers may return incomplete or empty responses, which can affect downstream aggregation and final content generation.
+**Challenge:**  
+Repeated LLM requests can encounter API rate limits, interrupting multi-stage content generation.
 
-**Solution**
+**Solution:**
+- Implemented a global request lock to control access to the LLM request function.
+- Enforced a minimum 10-second interval between requests.
+- Added up to three attempts for rate-limit errors.
+- Used increasing retry delays, beginning with 30 seconds and then 60 seconds.
 
-- Implemented LangGraph's **Send API** for dynamic parallel execution of specialized worker agents.
-- Distributed structured writing tasks across independent workers.
-- Aggregated worker outputs through a dedicated Reducer stage.
-- Investigated and addressed empty worker responses through output validation and controlled error handling.
+**Engineering value:** API throttling, controlled request execution, and retry-based error handling.
 
-**Engineering Impact**
+### 4. Integrating AI-Generated Images into Markdown
 
-Enabled parallel section generation and centralized aggregation, making the system more modular and scalable than a sequential single-agent writing pipeline.
+**Challenge:**  
+Generating images is only one part of the problem. The application must also validate the generated response, save the image, and place it correctly in the final blog.
 
-### 3. LLM API Rate Limits & System Reliability
+**Solution:**
+- Designed an image-planning stage to identify image requirements.
+- Integrated Cloudflare Workers AI using the FLUX Schnell model.
+- Validated generated image data using the PNG file signature.
+- Saved image assets locally.
+- Replaced image placeholders with the corresponding generated image references.
+- Included fallback handling when image generation fails.
 
-**Challenge**
+**Engineering value:** External AI service integration, binary-response validation, file management, and Markdown processing.
 
-Multi-agent applications can generate frequent LLM requests. External providers enforce request limits, and HTTP 429 errors can interrupt the execution workflow.
+### 5. Building an End-to-End Content Delivery Interface
 
-**Solution**
+**Challenge:**  
+A generated blog is not sufficient if users cannot inspect the research, monitor execution, revisit earlier results, or export their work.
 
-- Implemented global request throttling with a 10-second interval to control request frequency.
-- Added controlled handling for rate-limit-related failures.
-- Configured model parameters such as token limits and retry behavior to manage API consumption.
-- Used separate providers for text generation and image generation to distribute the workload.
+**Solution:**
+- Developed an interactive Streamlit interface.
+- Organized the application into Plan, Evidence, Markdown Preview, Images, and Logs views.
+- Implemented blog history management.
+- Added Markdown, DOCX, and ZIP export functionality.
+- Supported image assets alongside generated Markdown content.
 
-**Engineering Impact**
-
-Improved API usage control and introduced reliability-oriented design decisions to handle external service constraints.
+**Engineering value:** Full-stack integration, document generation, file handling, and user-oriented application design.
 
 ---
 
 ## 🛠️ Technology Stack
 
-| Category | Technologies |
+| Technology | Purpose |
 |---|---|
-| Programming Language | Python |
-| Agent Framework | LangGraph, LangChain |
-| LLM Provider | Groq — `openai/gpt-oss-120b` |
-| Web Research | Tavily Search API |
-| Image Generation | Cloudflare Workers AI — FLUX.1 Schnell |
-| Frontend | Streamlit |
-| Data Validation | Pydantic, TypedDict |
-| Content Processing | Markdown |
-| Document Export | Python DOCX tooling |
-| Storage | Local File System |
-| Version Control | Git, GitHub |
+| **Python** | Core application development |
+| **LangGraph** | State-driven agent orchestration and workflow management |
+| **Groq** | LLM inference |
+| **GPT-OSS-120B** | Blog planning and content generation |
+| **LangChain Core** | LLM integration and application components |
+| **Tavily Search** | Web research and evidence retrieval |
+| **Cloudflare Workers AI** | AI image generation service |
+| **FLUX.1 Schnell** | Image generation model |
+| **Streamlit** | Interactive frontend |
+| **Pydantic** | Structured data validation |
+| **Python-dotenv** | Environment variable management |
+| **Requests** | HTTP communication with external services |
+| **python-docx** | DOCX document generation |
+| **Mermaid** | Architecture and workflow diagrams |
+
+---
+
+## 🖥️ Application Features
+
+### Interactive Streamlit Dashboard
+
+The application provides dedicated views for inspecting the generation process and its results.
+
+| Interface | Functionality |
+|---|---|
+| 📋 Plan | View the generated writing plan. |
+| 🔎 Evidence | Inspect research evidence retrieved through Tavily. |
+| 📝 Markdown Preview | Review the generated blog. |
+| 🎨 Images | View generated image assets. |
+| 📊 Logs | Monitor workflow execution and application logs. |
+
+### Export & History Management
+
+- Download the generated blog as a Markdown file.
+- Export the blog as a DOCX document.
+- Download a ZIP package containing Markdown and image assets.
+- View previously generated blogs.
+- Load and delete saved blog entries.
 
 ---
 
@@ -294,23 +327,20 @@ Improved API usage control and introduced reliability-oriented design decisions 
 ```text
 Autonomous-AI-Research-and-Writing-Agent/
 │
-├── frontend.py              # Streamlit application and UI
-├── backend.py               # LangGraph multi-agent workflow
-│
-├── images/                  # Generated blog images
-├── blogs/                   # Saved Markdown blogs
-│
-├── requirements.txt         # Project dependencies
+├── frontend.py              # Streamlit user interface
+├── backend.py               # LangGraph agent workflow
+├── requirements.txt         # Python dependencies
 ├── .env                     # API credentials (not committed)
-├── .gitignore
-└── README.md
+├── .gitignore               # Excluded files
+│
+├── images/                  # Generated image assets
+│
+└── *.md                     # Generated blog files
 ```
-
-*Note: The saved blog directory and other runtime paths depend on the configured application storage paths.*
 
 ---
 
-## ⚙️ Installation & Setup
+## 🚀 Installation & Setup
 
 ### 1. Clone the Repository
 
@@ -326,14 +356,10 @@ cd Autonomous-AI-Research-and-Writing-Agent
 python -m venv .venv
 ```
 
-Activate it:
+Activate it on Windows:
 
 ```bash
-# Windows
 .venv\Scripts\activate
-
-# Linux / macOS
-source .venv/bin/activate
 ```
 
 ### 3. Install Dependencies
@@ -342,9 +368,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Configure API Credentials
+### 4. Configure Environment Variables
 
-Create a `.env` file and add the required API credentials:
+Create a `.env` file in the project root:
 
 ```env
 GROQ_API_KEY=your_groq_api_key
@@ -353,65 +379,68 @@ CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
 CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
 ```
 
+Obtain API credentials:
+
+- Groq: https://console.groq.com/keys
+- Tavily: https://app.tavily.com/
+- Cloudflare: https://dash.cloudflare.com/
+
 ### 5. Run the Application
 
 ```bash
 streamlit run frontend.py
 ```
 
-Open the local Streamlit URL displayed in your terminal.
+Open the local URL displayed in your terminal.
 
 ---
 
-## 📊 Application Capabilities
+## 🔐 Security & Configuration
 
-| Feature | Description |
-|---|---|
-| Topic Input | Accepts a user-defined blog topic. |
-| Intelligent Routing | Selects an appropriate research strategy. |
-| Web Research | Retrieves supporting evidence through Tavily. |
-| AI Planning | Creates structured blog section tasks. |
-| Parallel Writing | Generates sections through independent workers. |
-| Image Generation | Creates two planned blog visuals. |
-| Content Assembly | Merges sections and places generated images. |
-| Live Monitoring | Displays execution progress and logs. |
-| Blog Management | Loads and deletes previously saved blogs. |
-| Export | Supports Markdown, DOCX, and ZIP downloads. |
+- API keys are loaded through environment variables.
+- Keep `.env` out of version control.
+- Configure the Cloudflare token with the required Workers AI permissions.
+- Do not commit private credentials or generated sensitive data.
 
----
+Recommended `.gitignore` entries:
 
-## 💡 Key Engineering Concepts Demonstrated
-
-- Agentic AI and multi-agent system design
-- Graph-based orchestration using LangGraph
-- Conditional routing and state transitions
-- Parallel task execution using the Send API
-- Reducer-based result aggregation
-- Structured output validation using Pydantic
-- Retrieval and research integration using Tavily
-- LLM API integration and rate-limit handling
-- AI image generation and image-byte validation
-- Streamlit frontend and backend streaming
-- File-based content storage and document export
+```gitignore
+.env
+.venv/
+__pycache__/
+*.pyc
+```
 
 ---
 
-## 🚀 Future Enhancements
+## 🚧 Future Improvements
 
-- Persistent database-backed blog and execution history.
-- Advanced worker failure recovery and checkpoint-based resumption.
-- Human-in-the-loop review and editing.
-- Source-quality scoring and stronger citation verification.
-- Deployment with Docker and cloud infrastructure.
-- Execution analytics, token tracking, and cost monitoring.
+- ⚡ Introduce parallel worker execution for independent writing tasks.
+- 🔁 Add dedicated recovery and retry mechanisms for empty or incomplete worker responses.
+- 📚 Improve research source evaluation and citation verification.
+- 💾 Add persistent database-backed blog and execution history.
+- 📈 Introduce workflow performance monitoring and token-usage tracking.
+- 🧪 Add automated testing for individual graph nodes and end-to-end workflows.
+- 🚀 Explore containerization and scalable deployment.
 
 ---
 
-## 🎓 Key Learning Outcomes
+## 🧠 Key Engineering Concepts Demonstrated
 
-This project provided hands-on experience in designing an end-to-end agentic AI application rather than relying on a single LLM call.
+This project demonstrates practical implementation of:
 
-The most important learning was understanding how to coordinate specialized agents, manage shared state, execute independent tasks concurrently, integrate external research and image-generation services, and handle real-world API limitations.
+- Agentic AI application development
+- LangGraph StateGraph orchestration
+- Conditional workflow routing
+- Structured state management
+- Task decomposition and sequential execution
+- LLM API integration
+- Web research integration
+- Rate-limit handling and retry strategies
+- AI image generation
+- Markdown and DOCX document processing
+- Streamlit application development
+- File handling and export workflows
 
 ---
 
@@ -421,10 +450,17 @@ The most important learning was understanding how to coordinate specialized agen
 
 M.Tech — Operations Research & Data Analytics
 
-**Interests:** Artificial Intelligence | Machine Learning | Generative AI | Agentic AI
+Interested in Artificial Intelligence, Machine Learning, Data Science, and Agentic AI.
 
-[GitHub Profile](https://github.com/su1sh2il)
+- GitHub: https://github.com/su1sh2il
+- Portfolio: https://patelsushil.github.io/
 
 ---
 
-⭐ If you find this project interesting, consider giving the repository a star!
+<p align="center">
+  <strong>⭐ If you find this project interesting, consider giving it a star!</strong>
+</p>
+
+<p align="center">
+  Built with Python, LangGraph, Groq, Tavily, Cloudflare Workers AI, and Streamlit.
+</p>
