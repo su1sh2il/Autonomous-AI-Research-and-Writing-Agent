@@ -556,148 +556,6 @@ Improved output validation and failure handling make the workflow more resilient
 
 </details>
 
-## Challenge 4: Managing External LLM API Rate Limits
-
-<details>
-<summary><b>Problem → Rate Limits During Parallel Generation</b></summary>
-
-**What I faced**
-
-Parallel workers can generate multiple LLM requests within a short period.
-
-This increases the possibility of encountering API rate limits, temporary service errors, and interrupted generation.
-
-**How I tackled it**
-
-1. Identified API errors during concurrent execution.
-2. Reviewed worker execution and API request patterns.
-3. Improved error handling around external model calls.
-4. Refined the workflow to handle failed generation attempts.
-5. Considered request pacing and retry handling when dealing with temporary service limitations.
-
-**Implementation concept**
-
-```mermaid
-flowchart TD
-    A["Parallel Worker Requests"] --> B["Groq API"]
-    B --> C{"Request Successful?"}
-
-    C -->|Yes| D["Return Generated Content"]
-    C -->|No| E["Handle API Error"]
-
-    E --> F["Retry / Failure Handling"]
-    F --> G["Continue Workflow When Possible"]
-
-    D --> H["Reducer"]
-    G --> H
-
-    classDef request fill:#dbeafe,stroke:#2563eb,color:#111827
-    classDef error fill:#fee2e2,stroke:#dc2626,color:#111827
-    classDef success fill:#dcfce7,stroke:#16a34a,color:#111827
-
-    class A,B request
-    class C,E,F error
-    class D,G,H success
-```
-
-**Result**
-
-Improved understanding of API constraints in multi-agent systems and the importance of resilient external service integration.
-
-</details>
-
-## Challenge 5: Integrating AI-Generated Images into Markdown Content
-
-<details>
-<summary><b>Problem → Coordinating Text and Image Generation</b></summary>
-
-**What I faced**
-
-Generating a blog article and generating images are two different tasks.
-
-The challenge was to ensure that image prompts were relevant to the article and that generated image assets were correctly integrated into the final Markdown output.
-
-**How I tackled it**
-
-1. Separated image decisions from initial content generation.
-2. Added image-selection logic to the Reducer workflow.
-3. Generated image prompts using article context.
-4. Integrated Cloudflare Workers AI for image generation.
-5. Handled generated PNG assets and Markdown image references.
-
-**Implementation flow**
-
-```mermaid
-flowchart TD
-    A["Generated Blog Content"] --> B["Reducer"]
-    B --> C["Identify Image Opportunities"]
-    C --> D["Create Image Prompts"]
-    D --> E["Cloudflare Workers AI"]
-    E --> F["Generate Images"]
-    F --> G["Validate Image Assets"]
-    G --> H["Insert Markdown References"]
-    H --> I["Complete Blog Article"]
-
-    classDef content fill:#dbeafe,stroke:#2563eb,color:#111827
-    classDef processing fill:#dcfce7,stroke:#16a34a,color:#111827
-    classDef image fill:#fce7f3,stroke:#db2777,color:#111827
-
-    class A,B content
-    class C,D,G,H processing
-    class E,F,I image
-```
-
-**Result**
-
-The application can combine AI-generated written content with visual assets in a single Markdown article.
-
-</details>
-
-## Challenge 6: Integrating Backend Streaming with Streamlit
-
-<details>
-<summary><b>Problem → Displaying Multi-Agent Execution in the Frontend</b></summary>
-
-**What I faced**
-
-The backend executes multiple agents and produces different types of events during execution.
-
-Displaying these events properly in Streamlit while keeping the frontend synchronized with the backend workflow required careful integration.
-
-**How I tackled it**
-
-1. Separated frontend and backend responsibilities.
-2. Connected Streamlit to the LangGraph execution pipeline.
-3. Processed streaming events from backend execution.
-4. Added execution tracking for different workflow stages.
-5. Improved handling of worker outputs and generated content.
-
-**Implementation flow**
-
-```mermaid
-flowchart TD
-    A["Streamlit Frontend"] --> B["Submit User Request"]
-    B --> C["LangGraph Backend"]
-    C --> D["Agent Execution"]
-    D --> E["Streaming Events"]
-    E --> F["Frontend Event Processing"]
-    F --> G["Execution Progress Display"]
-    G --> H["Final Blog Preview"]
-
-    classDef frontend fill:#dbeafe,stroke:#2563eb,color:#111827
-    classDef backend fill:#dcfce7,stroke:#16a34a,color:#111827
-    classDef output fill:#ede9fe,stroke:#7c3aed,color:#111827
-
-    class A,B,F,G,H frontend
-    class C,D,E backend
-```
-
-**Result**
-
-The frontend provides an interactive interface for submitting topics, following workflow execution, and viewing the generated blog.
-
-</details>
-
 ### Problem-Solving Summary
 
 | Technical Challenge | Solution | Technology |
@@ -794,7 +652,7 @@ The frontend provides an interactive interface for submitting topics, following 
 
 The application follows a modular frontend-backend architecture.
 
-```bash
+```text
 Autonomous-AI-Research-and-Writing-Agent/
 │
 ├── frontend.py                 # Streamlit application and UI
@@ -864,7 +722,7 @@ pip install -r requirements.txt
 
 Create a `.env` file in the project root.
 
-```ini
+```env
 GROQ_API_KEY=your_groq_api_key
 
 TAVILY_API_KEY=your_tavily_api_key
@@ -987,8 +845,8 @@ Indian Institute of Technology (IIT) Kharagpur
 
 Artificial Intelligence | Machine Learning | Data Science | Generative AI | LLMs | RAG | Agentic AI | Multi-Agent Systems
 
-- GitHub: [Your GitHub Profile](https://github.com/USERNAME)
-- LinkedIn: [Your LinkedIn Profile](https://www.linkedin.com/)
+- GitHub: [Your GitHub Profile](https://github.com/su1sh2il)
+- LinkedIn: [Your LinkedIn Profile](https://www.linkedin.com/in/sushil-kumar-66765b421/)
 
 ---
 
